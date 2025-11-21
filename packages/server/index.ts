@@ -63,16 +63,22 @@ app.post('/api/chat', async (req, res) => {
     addConversation(user, prompt, answer);
 
     res.json({ message: answer });
-  } catch (err) {
-    console.log('❌ Error using model:', model);
-    console.log('❗ Reason:', (err as Error).message);
+  } catch (error) {
+    type CustomError = Error & { status: number };
+    const err = error as CustomError;
 
     // => Rotate to next model
-    rotateModel();
+    if (err.status === 429) {
+      console.log('❌ Error using model:', model);
+      console.log('❗ Reason:', (err as Error).message);
+      rotateModel();
+      return res.status(429).json({
+        error: 'Model rate-limited or failed. Switched to next model.',
+      });
+    }
 
-    return res.status(429).json({
-      error: 'Model rate-limited or failed. Switched to next model.',
-    });
+    console.log(err.message);
+    res.status(500).json({ error: 'Failed to generate a response.' });
   }
 });
 
