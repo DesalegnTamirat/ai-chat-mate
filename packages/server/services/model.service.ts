@@ -9,4 +9,4 @@ export const rotateModel = () => {
   console.log(`🔄 Switched to model: ${models[currentIndex]}`);
 };
 
-export default {getCurrentModel, rotateModel};
+export default { getCurrentModel, rotateModel };
