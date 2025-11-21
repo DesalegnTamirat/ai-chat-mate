@@ -4,7 +4,7 @@ type ConversationEntry = { human: string; model: string };
 const userHistories = new Map<string, ConversationEntry[]>();
 
 // >==|> Add a new conversation entry for specific user
-export function addConversation(
+function addConversation(
   user: string,
   humanMessage: string,
   modelResponse: string
@@ -18,7 +18,7 @@ export function addConversation(
 }
 
 // >==> >==> Get formatted conversation history text for a user.
-export function getUserHistoryText(user: string) {
+function getUserHistoryText(user: string) {
   const convos = userHistories.get(user) || [];
   const formattedHistory = convos.map(
     ({ human, model }) => `HUMAN: ${human}\n MODEL: ${model}`
@@ -26,3 +26,5 @@ export function getUserHistoryText(user: string) {
 
   return formattedHistory.join('\n\n');
 }
+
+export default { addConversation, getUserHistoryText };
