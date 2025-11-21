@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import OpenAI from 'openai';
+import z from 'zod';
 import { getCurrentModel, rotateModel } from './modelManager';
 import { addConversation, getUserHistoryText } from './chatMemory';
 
@@ -23,7 +24,21 @@ app.get('/api/hello', (req, res) => {
   res.json({ message: 'Hello world' });
 });
 
+const chatSchema = z.object({
+  prompt: z
+    .string()
+    .trim()
+    .min(1, 'Prompt is required.')
+    .max(200, 'Prompt is too long (max 200 characters)'),
+  user: z.string().trim().min(1, 'User is required'),
+});
+
 app.post('/api/chat', async (req, res) => {
+  const parseResult = chatSchema.safeParse(req.body);
+  if (!parseResult.success) {
+    return res.status(400).json(parseResult.error.issues);
+  }
+
   const { prompt, user } = req.body;
 
   // >==|> Construct input combining past history
@@ -43,7 +58,7 @@ app.post('/api/chat', async (req, res) => {
     });
 
     const answer = response.output_text;
-    
+
     // >==> Save both user prompt and model response
     addConversation(user, prompt, answer);
 
