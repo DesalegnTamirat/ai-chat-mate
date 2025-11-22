@@ -22,6 +22,8 @@ const ChatBot = () => {
   const [isBotTyping, setIsBotTyping] = useState(false);
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [m, setM] = useState('');
+  const mLength = m.split("\n").length;
 
   // >=> Auto-scroll to bottom whenever messages change or typing status changes
   useEffect(() => {
@@ -36,10 +38,10 @@ const ChatBot = () => {
     setMessages((prev) => [...prev, newConvo]);
     setIsBotTyping(true);
 
-    reset();
+    reset({prompt: ""});
+    setM("");
 
     try {
-      // NOTE: Ensure your backend is running at this endpoint
       const { data } = await axios.post<ChatResponse>('/api/chat', {
         prompt,
         user: 'desalegn',
@@ -64,6 +66,8 @@ const ChatBot = () => {
       handleSubmit(onSubmit)();
     }
   };
+
+  const { onChange: formOnChange } = register('prompt');
 
   return (
     <div className="chat-container flex justify-center items-center min-h-[500px] w-full h-dvh bg-slate-950 p-4 text-slate-200">
@@ -155,8 +159,12 @@ const ChatBot = () => {
                 required: true,
                 validate: (data) => data.trim().length > 0,
               })}
-              rows={1}
-              className="w-full bg-slate-950/50 text-slate-200 rounded-full py-3.5 pl-5 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:bg-slate-950 transition-all resize-none border border-slate-700/50 placeholder:text-slate-600 shadow-inner"
+              onChange={(e) => {
+                setM(e.target.value);
+                formOnChange(e);
+              }}
+              rows={mLength > 6 ? 6 : mLength}
+              className="w-full bg-slate-950/50 text-slate-200 rounded-3xl py-3.5 pl-5 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:bg-slate-950 transition-all resize-none border border-slate-700/50 placeholder:text-slate-600 shadow-inner overflow-auto custom-scrollbar"
               placeholder="Message AI..."
               maxLength={500}
             />

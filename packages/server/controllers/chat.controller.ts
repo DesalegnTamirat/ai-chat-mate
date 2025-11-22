@@ -20,7 +20,7 @@ const chatController = {
 
     const { prompt, user } = req.body;
     const { error, answer } = await chatService.sendMessage(user, prompt);
-    if (error) return res.status(500).json({ error: error });
+    if (error) return res.status(500).json({ message: error });
 
     return res.json({ message: answer });
   },
