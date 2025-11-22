@@ -1,4 +1,5 @@
 import axios from 'axios';
+import ReactMarkdown from 'react-markdown';
 import { FaArrowUp, FaRobot, FaUser } from 'react-icons/fa';
 import { Button } from './ui/button';
 import { useForm } from 'react-hook-form';
@@ -88,7 +89,7 @@ const ChatBot = () => {
                   <FaUser size={10} className="text-indigo-300" />
                 </div>
                 <div className="bg-indigo-600 text-white py-2 px-4 rounded-2xl rounded-tr-none max-w-[80%] shadow-lg shadow-indigo-500/10 text-sm leading-relaxed">
-                  {human}
+                  <ReactMarkdown>{human}</ReactMarkdown>
                 </div>
               </div>
 
@@ -99,7 +100,7 @@ const ChatBot = () => {
                     <FaRobot size={12} className="text-slate-400" />
                   </div>
                   <div className="bg-slate-800 text-slate-200 py-2 px-4 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm text-sm leading-relaxed border border-slate-700">
-                    {model}
+                    <ReactMarkdown>{model}</ReactMarkdown>
                   </div>
                 </div>
               )}
