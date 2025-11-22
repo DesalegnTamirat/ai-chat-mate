@@ -31,9 +31,9 @@ const chatService = {
     const input =
       SYSTEM_PROMPT +
       (historyText
-        ? `This are the previous conversations: ${historyText}`
+        ? `This are the previous conversations: ${historyText}\n`
         : '') +
-      `Now user asked this : ${prompt}`;
+      `HUMAN : ${prompt}`;
 
     let model = modelService.getCurrentModel();
     console.log('🧠 Using model:', model);
