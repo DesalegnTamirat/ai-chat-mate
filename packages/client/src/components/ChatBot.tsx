@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
 import { useForm } from 'react-hook-form';
@@ -9,9 +10,14 @@ type FormData = {
 const ChatBot = () => {
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
-  const onSubmit = (data: FormData) => {
-    console.log(data);
+  const onSubmit = async ({ prompt }: FormData) => {
     reset();
+    const { data } = await axios.post('/api/chat', {
+      prompt,
+      user: "desalegn",
+    });
+
+    console.log(data);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
