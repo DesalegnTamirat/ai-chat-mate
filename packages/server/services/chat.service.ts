@@ -6,6 +6,19 @@ import conversationRepository from '../repositories/chatMemory.repository';
 dotenv.config();
 
 type CustomError = Error & { status: number };
+
+// >=> Define a strong System Prompt
+// This dictates the "Productive" personality.
+const SYSTEM_PROMPT = `
+You are a high-efficiency AI assistant. 
+RULES:
+1. Be direct. Do not use filler phrases like "Here is the solution" or "I hope this helps."
+2. For code, provide the code block immediately with brief comments explaining the logic.
+3. For explanations, use bullet points and bold text for readability.
+4. If the answer is short, keep it short. If it requires depth, provide depth without fluff.
+5. Maintain context of the previous conversation.
+`;
+
 const client = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: 'https://api.groq.com/openai/v1',
@@ -15,9 +28,12 @@ const chatService = {
   async sendMessage(user: string, prompt: string) {
     // >==|> Construct input combining past history
     const historyText = conversationRepository.getUserHistoryText(user);
-    const input = historyText
-      ? `You are a helpful assistant.\nContinue the conversation:\n\n${historyText}\n\nHUMAN: ${prompt}\nASSISTANT:`
-      : `You are a helpful assistant.\nHUMAN: ${prompt}\nASSISTANT:`;
+    const input =
+      SYSTEM_PROMPT +
+      (historyText
+        ? `This are the previous conversations: ${historyText}`
+        : '') +
+      `Now user asked this : ${prompt}`;
 
     let model = modelService.getCurrentModel();
     console.log('🧠 Using model:', model);
@@ -27,7 +43,7 @@ const chatService = {
         model,
         input,
         temperature: 0.2,
-        max_output_tokens: 100,
+        max_output_tokens: 1024,
       });
       const answer = response.output_text;
 
