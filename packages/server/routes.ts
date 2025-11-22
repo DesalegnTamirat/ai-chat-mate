@@ -1,7 +1,7 @@
-import express from "express";
+import express from 'express';
 import chatController from './controllers/chat.controller';
 
-const router = express.Router()
+const router = express.Router();
 
 router.get('/', (req, res) => {
   res.send(`home page is here`);
