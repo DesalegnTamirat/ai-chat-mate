@@ -1,3 +1,4 @@
+import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
 
 const ChatBot = () => {
@@ -8,9 +9,9 @@ const ChatBot = () => {
         placeholder="Ask anything"
         maxLength={200}
       />
-      <Button className="rounded-full w-9 h-9">{'<^>'}</Button>
-
-      {/* <FaArrowUp /> */}
+      <Button className="rounded-full w-9 h-9">
+        <FaArrowUp />
+      </Button>
     </div>
   );
 };
