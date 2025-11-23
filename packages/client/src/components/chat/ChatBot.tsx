@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import { ArrowUp, Bot, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useState, useRef, useEffect } from 'react';
+import TypingIndicator from './TypingIndicator';
 
 type FormData = {
   prompt: string;
@@ -17,15 +18,15 @@ type Convo = {
   model?: string;
 };
 
-const ChatBot = () => {
+function ChatBot() {
   const [messages, setMessages] = useState<Convo[]>([]);
   const [isBotTyping, setIsBotTyping] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [m, setM] = useState('');
-  const mLength = m.split("\n").length;
+  const mLength = m.split('\n').length;
 
   // >=> Auto-scroll to bottom whenever messages change or typing status changes
   useEffect(() => {
@@ -39,10 +40,10 @@ const ChatBot = () => {
     const newConvo = { human: prompt };
     setMessages((prev) => [...prev, newConvo]);
     setIsBotTyping(true);
-    setError("");
+    setError('');
 
-    reset({prompt: ""});
-    setM("");
+    reset({ prompt: '' });
+    setM('');
 
     try {
       const { data } = await axios.post<ChatResponse>('/api/chat', {
@@ -132,24 +133,14 @@ const ChatBot = () => {
               )}
             </div>
           ))}
-          {error && <p className='text-red-400 py-3 px-5'>Something went wrong. Try again</p>}
+          {error && (
+            <p className="text-red-400 py-3 px-5">
+              Something went wrong. Try again
+            </p>
+          )}
 
           {/* Typing Indicator - Moved outside the map for better logic */}
-          {isBotTyping && (
-            <div className="flex gap-3 items-end animate-in fade-in duration-300">
-              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center shrink-0 border border-slate-700">
-                <Bot size={16} className="text-slate-400" />
-              </div>
-              {/* Bubble Container for dots */}
-              <div className="bg-slate-800 py-3 px-4 rounded-2xl rounded-tl-sm border border-slate-700/50 shadow-sm">
-                <div className="flex gap-1.5 items-center h-3">
-                  <div className="w-2 h-2 rounded-full bg-indigo-400 animate-[bounce_1s_infinite_0ms]"></div>
-                  <div className="w-2 h-2 rounded-full bg-indigo-400 animate-[bounce_1s_infinite_200ms]"></div>
-                  <div className="w-2 h-2 rounded-full bg-indigo-400 animate-[bounce_1s_infinite_400ms]"></div>
-                </div>
-              </div>
-            </div>
-          )}
+          {isBotTyping && <TypingIndicator />}
         </div>
 
         {/* Input Area */}
