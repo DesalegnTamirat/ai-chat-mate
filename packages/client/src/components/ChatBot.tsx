@@ -20,6 +20,8 @@ type Convo = {
 const ChatBot = () => {
   const [messages, setMessages] = useState<Convo[]>([]);
   const [isBotTyping, setIsBotTyping] = useState(false);
+  const [error, setError] = useState("");
+
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [m, setM] = useState('');
@@ -37,6 +39,7 @@ const ChatBot = () => {
     const newConvo = { human: prompt };
     setMessages((prev) => [...prev, newConvo]);
     setIsBotTyping(true);
+    setError("");
 
     reset({prompt: ""});
     setM("");
@@ -53,8 +56,9 @@ const ChatBot = () => {
         return [...allButLast, { human: prompt, model: data.message }];
       });
     } catch (error) {
-      console.error('Failed to fetch response', (error as Error).message);
-      // Optional: Add an error message to the chat
+      const errorMessage = (error as Error).message;
+      console.error('Failed to fetch response', errorMessage);
+      setError(errorMessage);
     } finally {
       setIsBotTyping(false);
     }
@@ -128,6 +132,7 @@ const ChatBot = () => {
               )}
             </div>
           ))}
+          {error && <p className='text-red-400 py-3 px-5'>Something went wrong. Try again</p>}
 
           {/* Typing Indicator - Moved outside the map for better logic */}
           {isBotTyping && (

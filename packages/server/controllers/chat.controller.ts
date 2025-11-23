@@ -7,7 +7,7 @@ const chatSchema = z.object({
     .string()
     .trim()
     .min(1, 'Prompt is required.')
-    .max(200, 'Prompt is too long (max 200 characters)'),
+    .max(500, 'Prompt is too long (max 500 characters)'),
   user: z.string().trim().min(1, 'User is required'),
 });
 
@@ -15,6 +15,7 @@ const chatController = {
   async sendMessage(req: Request, res: Response) {
     const parseResult = chatSchema.safeParse(req.body);
     if (!parseResult.success) {
+      console.log("zod error:", parseResult.error.issues)
       return res.status(400).json(parseResult.error.issues);
     }
 
