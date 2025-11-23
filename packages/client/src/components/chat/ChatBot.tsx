@@ -1,9 +1,9 @@
 import axios from 'axios';
-import ReactMarkdown from 'react-markdown';
-import { ArrowUp, Bot, User } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useState, useRef, useEffect } from 'react';
 import TypingIndicator from './TypingIndicator';
+import ChatMessages from './ChatMessages';
 
 type FormData = {
   prompt: string;
@@ -13,7 +13,7 @@ type ChatResponse = {
   message: string;
 };
 
-type Convo = {
+export type Convo = {
   human: string;
   model?: string;
 };
@@ -46,7 +46,7 @@ function ChatBot() {
     setM('');
 
     try {
-      const { data } = await axios.post<ChatResponse>('/api/chat', {
+      const { data } = await axios.post<ChatResponse>('/api/chatx', {
         prompt,
         user: 'desalegn',
       });
@@ -94,54 +94,19 @@ function ChatBot() {
           </div>
         </div>
 
-        {/* Messages Area (Scrollable) */}
         <div
           ref={scrollRef}
           className="custom-scrollbar flex-1 overflow-y-auto p-4 space-y-6 scroll-smooth"
         >
-          {messages.length === 0 && (
-            <div className="h-full flex flex-col items-center justify-center text-slate-600 text-sm space-y-4 opacity-60 animate-in fade-in duration-700">
-              <div className="bg-slate-800 p-4 rounded-full border border-slate-700">
-                <Bot size={32} className="text-indigo-500" />
-              </div>
-              <p>How can I help you today?</p>
-            </div>
-          )}
-
-          {messages.map(({ human, model }, index) => (
-            <div key={index} className="flex flex-col gap-4">
-              {/* Human Message */}
-              <div className="flex gap-3 flex-row-reverse items-end group">
-                <div className="w-8 h-8 rounded-full bg-indigo-600/20 flex items-center justify-center shrink-0 border border-indigo-500/30">
-                  <User size={14} className="text-indigo-400" />
-                </div>
-                <div className="bg-indigo-600 text-white py-2.5 px-4 rounded-2xl rounded-tr-sm max-w-[80%] shadow-md shadow-indigo-900/20 text-sm leading-relaxed selection:bg-indigo-800">
-                  <ReactMarkdown>{human}</ReactMarkdown>
-                </div>
-              </div>
-
-              {/* Model Message */}
-              {model && (
-                <div className="flex gap-3 items-end animate-in slide-in-from-bottom-2 duration-300">
-                  <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center shrink-0 border border-slate-700">
-                    <Bot size={16} className="text-slate-400" />
-                  </div>
-                  <div className="bg-slate-800 text-slate-200 py-2.5 px-4 rounded-2xl rounded-tl-sm shadow-sm text-sm leading-relaxed border border-slate-700/50 prose prose-invert prose-sm overflow-auto custom-scrollbar ">
-                    <ReactMarkdown>{model}</ReactMarkdown>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+          <ChatMessages messages={messages} />
+        </div>
           {error && (
             <p className="text-red-400 py-3 px-5">
               Something went wrong. Try again
             </p>
           )}
 
-          {/* Typing Indicator - Moved outside the map for better logic */}
           {isBotTyping && <TypingIndicator />}
-        </div>
 
         {/* Input Area */}
         <div className="p-4 bg-slate-900 border-t border-slate-800">
@@ -188,6 +153,6 @@ function ChatBot() {
       </div>
     </div>
   );
-};
+}
 
 export default ChatBot;
