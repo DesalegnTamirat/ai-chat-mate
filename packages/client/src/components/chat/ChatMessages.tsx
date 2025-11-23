@@ -1,6 +1,10 @@
 import ReactMarkdown from 'react-markdown';
 import { Bot, User } from 'lucide-react';
-import type { Convo } from './ChatBot';
+
+export type Convo = {
+  human: string;
+  model?: string;
+};
 
 interface MessageItemProps {
   content: string;
