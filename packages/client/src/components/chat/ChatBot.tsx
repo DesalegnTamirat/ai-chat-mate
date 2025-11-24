@@ -7,7 +7,8 @@ import ChatHeader from './ChatHeader';
 import { useChat } from '@/hooks/useChat';
 
 function ChatBot() {
-  const {messages, isBotTyping, error, sendMessage, retryLastMessage} = useChat("desalegn");
+  const { messages, isBotTyping, error, sendMessage, retryLastMessage } =
+    useChat('desalegn');
 
   // >=> Auto-scroll to bottom whenever messages change or typing status changes
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -28,7 +29,7 @@ function ChatBot() {
           className="custom-scrollbar flex-1 overflow-y-auto p-4 space-y-6 scroll-smooth"
         >
           <ChatMessages messages={messages} />
-          {error && <ChatError onRetry={retryLastMessage}/>}
+          {error && <ChatError onRetry={retryLastMessage} />}
           {isBotTyping && <TypingIndicator />}
         </div>
         <ChatInput onSubmit={sendMessage} isBotTyping={isBotTyping} />

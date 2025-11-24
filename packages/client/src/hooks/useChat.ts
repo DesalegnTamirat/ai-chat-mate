@@ -1,6 +1,14 @@
 import { useState, useCallback } from 'react';
 import axios from 'axios';
 import { type Convo } from '../components/chat/ChatMessages';
+import popSound from '@/assets/sounds/pop.mp3';
+import notificationSound from '@/assets/sounds/notification.mp3';
+
+const popAudio = new Audio(popSound);
+popAudio.volume = 0.2;
+
+const notificationAudio = new Audio(notificationSound);
+notificationAudio.volume = 0.2;
 
 type Error = {
   response: {
@@ -22,12 +30,13 @@ export const useChat = (user: string) => {
       setMessages((prev) => [...prev, { human: prompt }]);
       setIsBotTyping(true);
       setError('');
-
+      popAudio.play();
       try {
         const { data } = await axios.post<{ message: string }>('/api/chat', {
           prompt,
           user,
         });
+        notificationAudio.play();
 
         // => Success: Update the specific message with the AI response
         setMessages((prev) => {
